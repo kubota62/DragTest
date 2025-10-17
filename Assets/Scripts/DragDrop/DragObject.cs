@@ -3,92 +3,122 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using System.Collections.Generic;
 
-public class DragObject : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+public class DragObject : MonoBehaviour
 {
-    private Canvas canvas;
-    private RectTransform rectTransform;
-    private Image image;
-    private Vector3 originalPosition;
-    private Transform originalParent;
-    private IDropTarget currentTarget;
+    private Canvas _canvas;
+    private RectTransform _rectTransform;
+    private Vector3 _originalPosition;
+    private Transform _originalParent;
+    
+    private bool _isDragging;
+    
+    private IDropTarget _currentDropTarget;
 
+    private IDragObjectView _dragObjectView;
+    
     // これを使うことで、毎回GCを発生させない
-    private static readonly List<RaycastResult> raycastResults = new List<RaycastResult>();
-
-    private void Awake()
+    private static readonly List<RaycastResult> _raycastResults = new List<RaycastResult>();
+    
+    public void Injection(IDragObjectView dragObjectView)
     {
-        canvas = GetComponentInParent<Canvas>();
-        rectTransform = GetComponent<RectTransform>();
-        image = GetComponent<Image>();
-
-        originalParent = transform.parent;
+        _dragObjectView = dragObjectView;
     }
 
-    public void OnBeginDrag(PointerEventData eventData)
+    protected virtual void Awake()
     {
-        transform.SetParent(originalParent);
-        originalPosition = rectTransform.position;
+        _isDragging = false;
+        
+        _canvas = GetComponentInParent<Canvas>();
+        _rectTransform = GetComponent<RectTransform>();
+        var image = GetComponent<Image>();
         if (image != null)
         {
             image.raycastTarget = false; // 自分をRaycast対象外にする
         }
+
+        _originalParent = transform.parent;
     }
 
-    public void OnDrag(PointerEventData eventData)
+    public void OnBeginDrag(FieldObject fieldObject, PointerEventData eventData)
     {
-        Vector2 localPoint;
-        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                canvas.transform as RectTransform,
-                eventData.position,
-                canvas.worldCamera, // OverlayならnullでもOK
-                out localPoint))
+        transform.SetParent(_originalParent);
+        _originalPosition = _rectTransform.position;
+
+        if (_dragObjectView != null)
         {
-            rectTransform.localPosition = localPoint;
+            _dragObjectView.OnBeginDrag(eventData);
+        }
+    }
+
+    public void OnDrag(FieldObject fieldObject, PointerEventData eventData)
+    {
+        Debug.Log($"OnDrag:{name}");
+        Vector2 localPoint;
+        if (RectTransformUtility.ScreenPointToWorldPointInRectangle(
+                _canvas.transform as RectTransform,
+                eventData.position,
+                _canvas.worldCamera,
+                out Vector3 worldPoint
+            ))
+        {
+            _rectTransform.position = worldPoint;
+            Debug.Log($"OnDrag:{worldPoint}");
         }
 
+        var newDropTarget = GetHitDropTarget(eventData);
+
+        // ターゲットが変わったときだけ通知（無駄な呼び出し防止）
+        if (newDropTarget != _currentDropTarget)
+        {
+            _currentDropTarget?.OnHoverExit(fieldObject);
+            newDropTarget?.OnHoverEnter(fieldObject);
+            _currentDropTarget = newDropTarget;
+        }
+        
+        if (_dragObjectView != null)
+        {
+            _dragObjectView.OnDrag(eventData);
+        }
+    }
+    
+    public void OnEndDrag(FieldObject fieldObject, PointerEventData eventData)
+    {
+        Debug.Log($"OnEndDrag:{name}");
+        if (_currentDropTarget != null)
+        {
+            _currentDropTarget.OnDrop(fieldObject);
+            _currentDropTarget.OnHoverExit(fieldObject);
+            _currentDropTarget = null;
+        }
+        
+        _rectTransform.position = _originalPosition;
+
+        if (_dragObjectView != null)
+        {
+            _dragObjectView.OnEndDrag(eventData);
+        }
+    }
+
+    IDropTarget GetHitDropTarget(PointerEventData eventData)
+    {
         // UIレイキャスト
-        raycastResults.Clear();
-        EventSystem.current.RaycastAll(eventData, raycastResults);
+        _raycastResults.Clear();
+        EventSystem.current.RaycastAll(eventData, _raycastResults);
 
-        IDropTarget newTarget = null;
-
-        foreach (var result in raycastResults)
+        IDropTarget hitDropTarget = null;
+        foreach (var result in _raycastResults)
         {
             // 自分自身は無視
             if (result.gameObject == this.gameObject)
                 continue;
 
-            newTarget = result.gameObject.GetComponent<IDropTarget>();
-            if (newTarget != null)
+            hitDropTarget = result.gameObject.GetComponent<IDropTarget>();
+            if (hitDropTarget != null)
+            {
                 break;
+            }
         }
 
-        // ターゲットが変わったときだけ通知（無駄な呼び出し防止）
-        if (newTarget != currentTarget)
-        {
-            currentTarget?.OnHoverExit(this.gameObject);
-            newTarget?.OnHoverEnter(this.gameObject);
-            currentTarget = newTarget;
-        }
-    }
-
-    public void OnEndDrag(PointerEventData eventData)
-    {
-        if (currentTarget != null)
-        {
-            currentTarget.OnDrop(gameObject);
-            currentTarget.OnHoverExit(gameObject);
-        }
-        else
-        {
-            rectTransform.position = originalPosition;
-        }
-
-        if (image != null)
-        {
-            image.raycastTarget = true;
-        }
-
-        currentTarget = null;
+        return hitDropTarget;
     }
 }
