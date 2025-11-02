@@ -28,30 +28,44 @@ public class DropField : MonoBehaviour
     {
         _datas = datas;
         _view = view;
-        var views = await view.Init(datas, this.transform);
-        var objects = await SpawnFieldObjectsAsync();
-
-        foreach (var pair in views.Zip(objects, (a, b) => (a, b)))
-        {
-            pair.b.SetView(pair.a);
-        }
+        await SpawnFieldObjectsAsync();
     }
-        
-    async UniTask<IEnumerable<FieldObject>> SpawnFieldObjectsAsync()
+
+    async UniTask Refresh()
+    {
+        var len = _fieldObjects.Count;
+        for (var i = len - 1; i >= 0; i++)
+        {
+            var fieldObject = _fieldObjects[i];
+            RemoveFieldObject(fieldObject);
+            GameObject.Destroy(fieldObject.gameObject);;
+        }
+
+        _fieldObjects.Clear();
+        await SpawnFieldObjectsAsync();
+    }
+
+    async UniTask SpawnFieldObjectsAsync()
     {
         var taskList = _datas
             .Select(data => CreateFieldObject(data, this.transform));
-        return await UniTask.WhenAll(taskList);
+        var objects =  await UniTask.WhenAll(taskList);
+
+        foreach (var obj in objects)
+        {
+            AddFieldObject(obj);
+        }
     }
 
     async UniTask<FieldObject> CreateFieldObject(DataContainer data, Transform parent)
     {
         var fieldGameObject = await Addressables.InstantiateAsync("Assets/Prefabs/FieldObject.prefab", parent)
             .ToUniTask();
+        var fieldObjectView = await _view.CreateFieldObjectView(data, fieldGameObject.transform);
+        
         var fieldObject = fieldGameObject.GetComponent<FieldObject>();
         fieldObject.SetData(data);
-
-        AddFieldObject(fieldObject);
+        fieldObject.SetView(fieldObjectView);
         return fieldObject;
     }
     
@@ -109,6 +123,7 @@ public class DropField : MonoBehaviour
     public void OnDrop(FieldObject fieldObject)
     {
         Debug.Log($"DropField OnDrop:{fieldObject.name}");
-        AddFieldObject(fieldObject);
+        _datas.Add(fieldObject.Data);
+        Refresh().Forget();
     }
 }

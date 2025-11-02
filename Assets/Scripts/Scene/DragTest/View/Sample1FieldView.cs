@@ -12,26 +12,15 @@ namespace Scene.DragTest
     public class Sample1FieldView : IDropFieldView
     {
         List<CardData> _cards = new();
-
-        // public async UniTask Init(List<DataContainer> datas, DropField dropField)
-        // {
-        //     _cards = datas.Select(v => v as CardData).ToList();
-        //     _dropField1 = dropField;
-        //     _dropField1.SetView(this);
-        //     await _dropField1.Init(datas);
-        //     
-        //     var taskList = _cards
-        //         .Select(data => CardView.Create(data, _dropField1.transform));
-        //     await UniTask.WhenAll(taskList);
-        // }
         
-        public async UniTask<IEnumerable<IFieldObjectView>> Init(List<DataContainer> datas, Transform parent)
+        public void Init(List<DataContainer> datas)
         {
             _cards = datas.Select(v => v as CardData).ToList();
-            
-            var taskList = _cards
-                .Select(data => CardView.Create(data));
-            return await UniTask.WhenAll(taskList);
+        }
+        
+        public async UniTask<IFieldObjectView> CreateFieldObjectView(DataContainer data, Transform parent)
+        {
+            return await CardView.Create(data as CardData);
         }
         
         public void OnAdd(DataContainer data)

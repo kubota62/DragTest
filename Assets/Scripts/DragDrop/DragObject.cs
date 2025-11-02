@@ -14,6 +14,7 @@ public class DragObject : MonoBehaviour
     Transform _originalParent;
     bool _isDragging;
     
+    DropField _originalDropTarget;
     DropField _currentDropTarget;
 
     IDragObjectViewController _viewController;
