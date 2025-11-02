@@ -8,14 +8,12 @@ using UnityEngine.UI;
 namespace Scene.DragTest
 {
     [System.Serializable]
-    public class CardData
+    public class CardData : DataContainer
     {
-        public int Id { get; private set; }
-        public Vector3 Coler { get; private set; }
-        
-        public CardData(int id, Vector3 color)
+        public Color Coler { get; private set; }
+
+        public CardData(int id, Color color) : base(id)
         {
-            Id = id;
             Coler = color;
         }
     }

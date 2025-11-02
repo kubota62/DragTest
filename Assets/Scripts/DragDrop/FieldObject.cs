@@ -3,27 +3,29 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using System.Collections.Generic;
+using Scene.DragTest;
 using Unity.VisualScripting;
 
 public class FieldObject : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
-    private Canvas _canvas;
-    private RectTransform _rectTransform;
-    private Image _image;
+    public DataContainer Data { get; private set; }
+    Action<FieldObject, PointerEventData> _onDragStart;
+    Action<FieldObject, PointerEventData> _onDrag;
+    Action<FieldObject, PointerEventData> _onDragEnd;
     
-    private IDropTarget _currentDropTarget;
+    IFieldObjectView _view;
 
-    private IDragObjectView _dragObjectView;
-    
-    private Action<FieldObject, PointerEventData> _onDragStart;
-    private Action<FieldObject, PointerEventData> _onDrag;
-    private Action<FieldObject, PointerEventData> _onDragEnd;
-    
-    public void Injection(IDragObjectView dragObjectView)
+    public void SetData(DataContainer data)
     {
-        _dragObjectView = dragObjectView;
+        Data = data;
     }
     
+    public void SetView(IFieldObjectView view)
+    {
+        _view = view;
+        _view.SetParent(this.transform);
+    }
+
     public void SetDragEvent(
         Action<FieldObject, PointerEventData> onDragStart,
         Action<FieldObject, PointerEventData> onDrag,
@@ -36,19 +38,19 @@ public class FieldObject : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        Debug.Log($"OnBeginDrag:{name}");
         _onDragStart.Invoke(this, eventData);
+        _view?.OnBeginDrag(Data, eventData);
     }
-    
+
     public void OnDrag(PointerEventData eventData)
     {
-        Debug.Log($"OnDrag:{name}");
         _onDrag.Invoke(this, eventData);
+        _view?.OnDrag(Data, eventData);
     }
 
     public void OnEndDrag(PointerEventData eventData)
     {
-        Debug.Log($"OnEndDrag:{name}");
         _onDragEnd.Invoke(this, eventData);
+        _view?.OnEndDrag(Data, eventData);
     }
 }

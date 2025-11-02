@@ -1,86 +1,114 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
+using Cysharp.Threading.Tasks;
+using Scene.DragTest;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 using Debug = UnityEngine.Debug;
 
-public class DropField : MonoBehaviour, IDropTarget
+public class DropField : MonoBehaviour
 {
     [SerializeField]
-    private GameObject _rootOfDragObjects;
+    GameObject _rootOfDragObjects;
     
     [SerializeField]
-    private DragObject _dragObject;
+    DragObject _dragObject;
     
-    private Action<FieldObject, PointerEventData> _onAddedFieldObject;
-    private Action<FieldObject, PointerEventData> _onRemovedFieldObject;
+    List<DataContainer> _datas = new();
+    List<FieldObject> _fieldObjects = new();
     
-    private List<FieldObject> fieldObjects = new();
+    IDropFieldView _view;
     
-    public void setOnReleasedFieldObject(Action<FieldObject, PointerEventData> onReleasedFieldObject)
+    public async UniTask Init(List<DataContainer> datas, IDropFieldView view)
     {
-        _onAddedFieldObject = onReleasedFieldObject;
+        _datas = datas;
+        _view = view;
+        var views = await view.Init(datas, this.transform);
+        var objects = await SpawnFieldObjectsAsync();
+
+        foreach (var pair in views.Zip(objects, (a, b) => (a, b)))
+        {
+            pair.b.SetView(pair.a);
+        }
+    }
+        
+    async UniTask<IEnumerable<FieldObject>> SpawnFieldObjectsAsync()
+    {
+        var taskList = _datas
+            .Select(data => CreateFieldObject(data, this.transform));
+        return await UniTask.WhenAll(taskList);
+    }
+
+    async UniTask<FieldObject> CreateFieldObject(DataContainer data, Transform parent)
+    {
+        var fieldGameObject = await Addressables.InstantiateAsync("Assets/Prefabs/FieldObject.prefab", parent)
+            .ToUniTask();
+        var fieldObject = fieldGameObject.GetComponent<FieldObject>();
+        fieldObject.SetData(data);
+
+        AddFieldObject(fieldObject);
+        return fieldObject;
     }
     
-    public void AddFieldObject(FieldObject fieldObject)
+    void AddFieldObject(FieldObject fieldObject)
     {
         fieldObject.transform.SetParent(_rootOfDragObjects.transform);
-        fieldObject.SetDragEvent(OnDragStart, OnDrag, OnDragEnd);
-        fieldObjects.Add(fieldObject);
+        fieldObject.SetDragEvent(OnBeginDrag, OnDrag, OnEndDrag);
+        _fieldObjects.Add(fieldObject);
+        _view?.OnAdd(fieldObject.Data);
     }
     
     void RemoveFieldObject(FieldObject fieldObject)
     {
-        fieldObjects.Remove(fieldObject);
+        _fieldObjects.Remove(fieldObject);
+        _view?.OnRemove(fieldObject.Data);
     }
     
-    void OnDragStart(FieldObject fieldObject, PointerEventData eventData)
+    public void OnHoverEnter(FieldObject fieldObject)
     {
-        Debug.Log($"OnDragStart:{fieldObject.name}");
+        Debug.Log($"DropField OnEnter:{fieldObject.name}");
+        _view?.OnHoverEnter(fieldObject.Data);
+    }
+
+    public void OnHoverExit(FieldObject fieldObject)
+    {
+        Debug.Log($"DropField OnLeave:{fieldObject.name}");
+        _view?.OnHoverExit(fieldObject.Data);
+    }
+    
+    void OnBeginDrag(FieldObject fieldObject, PointerEventData eventData)
+    {
+        Debug.Log($"DropField OnDragStart:{fieldObject.name}");
         RemoveFieldObject(fieldObject);
         
-        _onAddedFieldObject.Invoke(fieldObject, eventData);
-        
+        // ドラッグオブジェクトへ通知
         _dragObject.OnBeginDrag(fieldObject, eventData);
     }
     
     void OnDrag(FieldObject fieldObject, PointerEventData eventData)
     {
-        Debug.Log($"OnDrag:{fieldObject.name}");
-        RemoveFieldObject(fieldObject);
+        Debug.Log($"DropField OnDrag:{fieldObject.name}");
         
-        _onAddedFieldObject.Invoke(fieldObject, eventData);
-        
+        // ドラッグオブジェクトへ通知
         _dragObject.OnDrag(fieldObject, eventData);
     }
     
-    void OnDragEnd(FieldObject fieldObject, PointerEventData eventData)
+    void OnEndDrag(FieldObject fieldObject, PointerEventData eventData)
     {
-        Debug.Log($"OnDragEnd:{fieldObject.name}");
-        RemoveFieldObject(fieldObject);
+        Debug.Log($"DropField OnDragEnd:{fieldObject.name}");
         
-        _onAddedFieldObject.Invoke(fieldObject, eventData);
-        
+        // ドラッグオブジェクトへ通知
         _dragObject.OnEndDrag(fieldObject, eventData);
-    }
-    
-    public void OnHoverEnter(FieldObject fieldObject)
-    {
-        Debug.Log($"OnEnter:{fieldObject.name}");
-    }
-
-    public void OnHoverExit(FieldObject fieldObject)
-    {
-        Debug.Log($"OnLeave:{fieldObject.name}");
     }
     
     public void OnDrop(FieldObject fieldObject)
     {
-        Debug.Log($"OnDrop:{fieldObject.name}");
-        
-        fieldObject.transform.SetParent(_rootOfDragObjects.gameObject.transform);
+        Debug.Log($"DropField OnDrop:{fieldObject.name}");
+        AddFieldObject(fieldObject);
     }
 }

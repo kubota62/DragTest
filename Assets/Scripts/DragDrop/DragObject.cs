@@ -2,26 +2,29 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using System.Collections.Generic;
+using Scene.DragTest;
 
 public class DragObject : MonoBehaviour
 {
-    private Canvas _canvas;
-    private RectTransform _rectTransform;
-    private Vector3 _originalPosition;
-    private Transform _originalParent;
+    public DataContainer Data { get; private set; }
     
-    private bool _isDragging;
+    Canvas _canvas;
+    RectTransform _rectTransform;
+    Vector3 _originalPosition;
+    Transform _originalParent;
+    bool _isDragging;
     
-    private IDropTarget _currentDropTarget;
+    DropField _currentDropTarget;
 
-    private IDragObjectView _dragObjectView;
+    IDragObjectViewController _viewController;
     
     // これを使うことで、毎回GCを発生させない
-    private static readonly List<RaycastResult> _raycastResults = new List<RaycastResult>();
+    static readonly List<RaycastResult> _raycastResults = new List<RaycastResult>();
     
-    public void Injection(IDragObjectView dragObjectView)
+    public void Init(DataContainer data, IDragObjectViewController viewController)
     {
-        _dragObjectView = dragObjectView;
+        Data = data;
+        _viewController = viewController;
     }
 
     protected virtual void Awake()
@@ -43,16 +46,12 @@ public class DragObject : MonoBehaviour
     {
         transform.SetParent(_originalParent);
         _originalPosition = _rectTransform.position;
-
-        if (_dragObjectView != null)
-        {
-            _dragObjectView.OnBeginDrag(eventData);
-        }
+        
+        _viewController?.OnBeginDrag(Data, eventData);
     }
 
     public void OnDrag(FieldObject fieldObject, PointerEventData eventData)
     {
-        Debug.Log($"OnDrag:{name}");
         Vector2 localPoint;
         if (RectTransformUtility.ScreenPointToWorldPointInRectangle(
                 _canvas.transform as RectTransform,
@@ -62,7 +61,6 @@ public class DragObject : MonoBehaviour
             ))
         {
             _rectTransform.position = worldPoint;
-            Debug.Log($"OnDrag:{worldPoint}");
         }
 
         var newDropTarget = GetHitDropTarget(eventData);
@@ -75,15 +73,11 @@ public class DragObject : MonoBehaviour
             _currentDropTarget = newDropTarget;
         }
         
-        if (_dragObjectView != null)
-        {
-            _dragObjectView.OnDrag(eventData);
-        }
+        _viewController?.OnDrag(Data, eventData);
     }
     
     public void OnEndDrag(FieldObject fieldObject, PointerEventData eventData)
     {
-        Debug.Log($"OnEndDrag:{name}");
         if (_currentDropTarget != null)
         {
             _currentDropTarget.OnDrop(fieldObject);
@@ -92,27 +86,24 @@ public class DragObject : MonoBehaviour
         }
         
         _rectTransform.position = _originalPosition;
-
-        if (_dragObjectView != null)
-        {
-            _dragObjectView.OnEndDrag(eventData);
-        }
+        
+        _viewController?.OnEndDrag(Data, eventData);
     }
 
-    IDropTarget GetHitDropTarget(PointerEventData eventData)
+    DropField GetHitDropTarget(PointerEventData eventData)
     {
         // UIレイキャスト
         _raycastResults.Clear();
         EventSystem.current.RaycastAll(eventData, _raycastResults);
 
-        IDropTarget hitDropTarget = null;
+        DropField hitDropTarget = null;
         foreach (var result in _raycastResults)
         {
             // 自分自身は無視
             if (result.gameObject == this.gameObject)
                 continue;
 
-            hitDropTarget = result.gameObject.GetComponent<IDropTarget>();
+            hitDropTarget = result.gameObject.GetComponent<DropField>();
             if (hitDropTarget != null)
             {
                 break;

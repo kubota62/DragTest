@@ -9,7 +9,7 @@ using UnityEngine.AddressableAssets;
 
 public class DragTestScene : SceneBase
 {
-    DragDropFieldManager _cardDragManager;
+    DragDropFieldCreater _cardDragCreater;
     
     [SerializeField]
     private DropField dropField1;
@@ -22,14 +22,14 @@ public class DragTestScene : SceneBase
     
     protected override async UniTaskVoid OnAwake()
     {
-        _cardDragManager = new(dropField1, dropField2, dragObject);
+        _cardDragCreater = new(dropField1, dropField2, dragObject);
     }
 
     protected override async UniTaskVoid OnStart()
     {
         await AddressableInitializer.EnsureInitializedAsync();
 
-        await _cardDragManager.InitAsync();
+        await _cardDragCreater.InitAsync();
     }
 
     protected override void OnUpdate()

@@ -7,16 +7,16 @@ using UnityEngine.UI;
 
 namespace Scene.DragTest
 {
-    public class CardView : MonoBehaviour, IDragObjectView
+    public class CardView : MonoBehaviour, IDragObjectViewController, IFieldObjectView
     {
         Image _image;
         
         [SerializeReference] 
         CardData _cardData;
 
-        public static async UniTask<CardView> Create(CardData cardData, Transform parent)
+        public static async UniTask<CardView> Create(CardData cardData)
         {
-            var obj = await Addressables.InstantiateAsync("Assets/Prefabs/CardView.prefab", parent).ToUniTask();
+            var obj = await Addressables.InstantiateAsync("Assets/Prefabs/Views/CardView.prefab").ToUniTask();
             var cardView =  obj.GetComponent<CardView>();
             cardView.SetCardData(cardData);
 
@@ -26,37 +26,33 @@ namespace Scene.DragTest
         void Awake()
         {
             _image = GetComponent<Image>();
-
-            SetMyRandomColor();
         }
         
         public void SetCardData(CardData cardData)
         {
             _cardData = cardData;
+            _image.color = _cardData.Coler;
         }
 
-        public void OnBeginDrag(PointerEventData eventData)
+        public void SetParent(Transform parent)
+        {
+            this.transform.SetParent(parent);
+            this.transform.localPosition = Vector3.zero;
+            this.transform.localScale = Vector3.one;
+        }
+
+        public void OnBeginDrag(DataContainer data, PointerEventData eventData)
         {
             SetScale(new(1.3f, 1.3f, 1f));
         }
 
-        public void OnDrag(PointerEventData eventData)
+        public void OnDrag(DataContainer data, PointerEventData eventData)
         {
         }
 
-        public void OnEndDrag(PointerEventData eventData)
+        public void OnEndDrag(DataContainer data, PointerEventData eventData)
         {
             SetScaleDefault();
-        }
-
-        void SetMyRandomColor()
-        {
-            _image.color = new Color(
-                Random.value, // R（0〜1）
-                Random.value, // G
-                Random.value, // B
-                1f // Alpha（不透明）
-            );
         }
 
         public void SetScale(Vector3 scale)
