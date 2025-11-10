@@ -15,6 +15,11 @@ MonoBehaviour:
   m_GroupName: Default Local Group
   m_GUID: 63ee098c6ff1f69498478e31362001d4
   m_SerializeEntries:
+  - m_GUID: 0fc2c6568809f57459b1297e768e52e9
+    m_Address: Assets/Prefabs/Views/Field1/CardView 1.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 60b5fe84382311545b07d69d63d7fc3a
     m_Address: Assets/Prefabs/DragObject.prefab
     m_ReadOnly: 0
@@ -30,8 +35,13 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bc986158605dfbd4fbc9c85d6ad78d3d
+    m_Address: Assets/Prefabs/Views/Field2/CardView 2.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d54b434aec92e904ba5e8ac7b7f5f44e
-    m_Address: Assets/Prefabs/Views/CardView.prefab
+    m_Address: Assets/Prefabs/Views/Field/CardView.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

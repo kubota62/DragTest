@@ -43,9 +43,10 @@ public class DragObject : MonoBehaviour
         _originalParent = transform.parent;
     }
 
-    public void OnBeginDrag(FieldObject fieldObject, PointerEventData eventData)
+    public void OnBeginDrag(FieldObject fieldObject, PointerEventData eventData, DropField dropField)
     {
         transform.SetParent(_originalParent);
+        _originalDropTarget = dropField;
         _originalPosition = _rectTransform.position;
         
         _viewController?.OnBeginDrag(Data, eventData);
@@ -81,6 +82,7 @@ public class DragObject : MonoBehaviour
     {
         if (_currentDropTarget != null)
         {
+            _originalDropTarget.OnRemove(fieldObject);
             _currentDropTarget.OnDrop(fieldObject);
             _currentDropTarget.OnHoverExit(fieldObject);
             _currentDropTarget = null;

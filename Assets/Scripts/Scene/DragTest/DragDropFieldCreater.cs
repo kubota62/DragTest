@@ -10,12 +10,14 @@ namespace Scene.DragTest
     {
         DropField _dropField1;
         DropField _dropField2;
+        DropField _dropField3;
         DragObject _dragObject;
 
-        public DragDropFieldCreater(DropField dropField1, DropField dropField2, DragObject dragObject)
+        public DragDropFieldCreater(DropField dropField1, DropField dropField2, DropField dropField3, DragObject dragObject)
         {
             _dropField1 = dropField1;
             _dropField2 = dropField2;
+            _dropField3 = dropField3;
             _dragObject = dragObject;
         }
 
@@ -36,56 +38,10 @@ namespace Scene.DragTest
 
             await UniTask.WhenAll(new[]
             {
-                _dropField1.Init(cardList.Select(data => data as DataContainer).ToList(), new Sample1FieldView()),
-                _dropField2.Init(cardList.Select(data => data as DataContainer).ToList(), new Sample1FieldView()),
+                _dropField1.Init(cardList.Select(data => data as DataContainer).ToList()),
+                _dropField2.Init(new()),
+                _dropField3.Init(new()),
             });
-            
-            
-            
-        // var fieldObjects = await SpawnFieldObjectsAsync();
-            // int index = 0;
-            // foreach (var fieldObject in fieldObjects)
-            // {
-            // var color = new Color(
-            //     Random.value, // R（0〜1）
-            //     Random.value, // G
-            //     Random.value, // B
-            //     1f // Alpha（不透明）
-            // );
-            // fieldObject.Init(new CardData(
-            //     id:index + 1,
-            //     color
-            // ));
-            //     _dropField1.AddFieldObject(fieldObject);
-            //     index++;
-            // }
-            //
-            // _dropField1.Init(new Sample1FieldView());
-            // _dropField2.Init(new Sample1FieldView());
         }
-
-        // async UniTask<IEnumerable<FieldObject>> SpawnFieldObjectsAsync()
-        // {
-        //     var taskList = Enumerable
-        //         .Range(0, 10)
-        //         .Select(_ => CreateCardObject(_dropField1.transform));
-        //
-        //     var DragObjectAry = await UniTask.WhenAll(taskList);
-        //
-        //     return DragObjectAry;
-        // }
-        //
-        // async UniTask<FieldObject> CreateCardObject(Transform parent)
-        // {
-        //     var fieldGameObject = await Addressables.InstantiateAsync("Assets/Prefabs/FieldObject.prefab", parent)
-        //         .ToUniTask();
-        //     var viewObject = await Addressables.InstantiateAsync("Assets/Prefabs/Views/CardView.prefab", fieldGameObject.transform)
-        //         .ToUniTask();
-        //     
-        //     var fieldObject = fieldGameObject.GetComponent<FieldObject>();
-        //     var cardView = fieldGameObject.GetComponent<CardView>();
-        //     
-        //     return fieldGameObject.GetComponent<FieldObject>();
-        // }
     }
 }

@@ -7,17 +7,19 @@ using UnityEngine.UI;
 
 namespace Scene.DragTest
 {
-    public class CardView : MonoBehaviour, IDragObjectViewController, IFieldObjectView
+    public class CardView2 : MonoBehaviour, IDragObjectViewController, IFieldObjectView
     {
+        private static readonly string AssressablePath = "Assets/Prefabs/Views/Field2/CardView 2.prefab";
+        
         Image _image;
         
         [SerializeReference] 
         CardData _cardData;
 
-        public static async UniTask<CardView> Create(CardData cardData)
+        public static async UniTask<CardView2> Create(CardData cardData)
         {
-            var obj = await Addressables.InstantiateAsync("Assets/Prefabs/Views/CardView.prefab").ToUniTask();
-            var cardView =  obj.GetComponent<CardView>();
+            var obj = await Addressables.InstantiateAsync(AssressablePath).ToUniTask();
+            var cardView =  obj.AddComponent<CardView2>();
             cardView.SetCardData(cardData);
 
             return cardView;

@@ -14,27 +14,32 @@ using Debug = UnityEngine.Debug;
 public class DropField : MonoBehaviour
 {
     [SerializeField]
-    GameObject _rootOfDragObjects;
+    DragObject _dragObject;
     
     [SerializeField]
-    DragObject _dragObject;
+    GameObject _viewObject;
     
     List<DataContainer> _datas = new();
     List<FieldObject> _fieldObjects = new();
     
     IDropFieldView _view;
     
-    public async UniTask Init(List<DataContainer> datas, IDropFieldView view)
+    public void Awake()
+    {
+        _view = _viewObject.GetComponent<IDropFieldView>();
+    }
+    
+    public async UniTask Init(List<DataContainer> datas)
     {
         _datas = datas;
-        _view = view;
-        await SpawnFieldObjectsAsync();
+        
+        await Refresh();
     }
 
-    async UniTask Refresh()
+    public async UniTask Refresh()
     {
         var len = _fieldObjects.Count;
-        for (var i = len - 1; i >= 0; i++)
+        for (var i = len - 1; i >= 0; i--)
         {
             var fieldObject = _fieldObjects[i];
             RemoveFieldObject(fieldObject);
@@ -71,7 +76,7 @@ public class DropField : MonoBehaviour
     
     void AddFieldObject(FieldObject fieldObject)
     {
-        fieldObject.transform.SetParent(_rootOfDragObjects.transform);
+        fieldObject.transform.SetParent(_view.GetFieldObjectRoot());
         fieldObject.SetDragEvent(OnBeginDrag, OnDrag, OnEndDrag);
         _fieldObjects.Add(fieldObject);
         _view?.OnAdd(fieldObject.Data);
@@ -98,10 +103,10 @@ public class DropField : MonoBehaviour
     void OnBeginDrag(FieldObject fieldObject, PointerEventData eventData)
     {
         Debug.Log($"DropField OnDragStart:{fieldObject.name}");
-        RemoveFieldObject(fieldObject);
+        // RemoveFieldObject(fieldObject);
         
         // ドラッグオブジェクトへ通知
-        _dragObject.OnBeginDrag(fieldObject, eventData);
+        _dragObject.OnBeginDrag(fieldObject, eventData, this);
     }
     
     void OnDrag(FieldObject fieldObject, PointerEventData eventData)
@@ -122,8 +127,14 @@ public class DropField : MonoBehaviour
     
     public void OnDrop(FieldObject fieldObject)
     {
-        Debug.Log($"DropField OnDrop:{fieldObject.name}");
         _datas.Add(fieldObject.Data);
         Refresh().Forget();
+    }
+    
+    public void OnRemove(FieldObject fieldObject)
+    {
+        _datas.Remove(fieldObject.Data);
+        RemoveFieldObject(fieldObject);
+        GameObject.Destroy(fieldObject.gameObject);;
     }
 }

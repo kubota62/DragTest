@@ -9,18 +9,31 @@ using UnityEngine.UI;
 
 namespace Scene.DragTest
 {
-    public class Sample1FieldView : IDropFieldView
+    public class FieldView2 : MonoBehaviour, IDropFieldView
     {
+        Image _image;
+        Color _originalColor;
         List<CardData> _cards = new();
+
+        private void Awake()
+        {
+            _image = GetComponent<Image>();
+            _originalColor = _image.color;
+        }
         
         public void Init(List<DataContainer> datas)
         {
             _cards = datas.Select(v => v as CardData).ToList();
         }
+
+        public Transform GetFieldObjectRoot()
+        {
+            return this.transform;
+        }
         
         public async UniTask<IFieldObjectView> CreateFieldObjectView(DataContainer data, Transform parent)
         {
-            return await CardView.Create(data as CardData);
+            return await CardView2.Create(data as CardData);
         }
         
         public void OnAdd(DataContainer data)
@@ -41,10 +54,15 @@ namespace Scene.DragTest
 
         public void OnHoverEnter(DataContainer data)
         {
+            if (_cards.Any(card => card.Id == data.Id) is false)
+            {
+                _image.color = Color.white;
+            }
         }
 
         public void OnHoverExit(DataContainer data)
         {
+            _image.color = _originalColor;
         }
     }
 }
