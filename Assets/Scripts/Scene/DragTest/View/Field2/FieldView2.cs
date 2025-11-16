@@ -19,49 +19,25 @@ namespace Scene.DragTest
             _originalColor = _image.color;
         }
         
-        public void Init(IEnumerable<DataContainer> datas)
-        {
-            _deckData = new (datas.Select(v => v as CardData));
-        }
-        
-        public DeckData GetDeckData() => _deckData;
-        public IEnumerable<DataContainer> GetDataList() => _deckData.Cards;
-
         public Transform GetFieldObjectRoot()
         {
             return this.transform;
         }
         
-        public async UniTask<IFieldObjectView> CreateFieldObjectView(DataContainer data, Transform parent)
+        public void OnAdd(CardData data)
         {
-            return await CardView2.Create(data as CardData, parent);
-        }
-        
-        public void OnAdd(DataContainer data)
-        {
-            if (data is CardData cardData)
-            {
-                _deckData.AddCard(new(cardData.Id, cardData.Coler, 1));
-            }
         }
 
-        public void OnRemove(DataContainer data)
+        public void OnRemove(CardData data)
         {
-            if (data is CardData cardData)
-            {
-                _deckData.RemoveCard(new(cardData.Id, cardData.Coler, 1));
-            }
         }
 
-        public void OnHoverEnter(DataContainer data)
+        public void OnHoverEnter(CardData data)
         {
-            if (_deckData.HasCard(data as CardData) is false)
-            {
-                _image.color = Color.white;
-            }
+            _image.color = Color.white;
         }
 
-        public void OnHoverExit(DataContainer data)
+        public void OnHoverExit(CardData data)
         {
             _image.color = _originalColor;
         }

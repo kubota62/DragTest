@@ -39,9 +39,9 @@ namespace Scene.DragTest
 
             await UniTask.WhenAll(new[]
             {
-                _dropField1.Init(cardList.Select(data => data as DataContainer)),
-                _dropField2.Init(new List<DataContainer>()),
-                _dropField3.Init(new List<DataContainer>()),
+                _dropField1.Init(cardList),
+                _dropField2.Init(new List<CardData>()),
+                _dropField3.Init(new List<CardData>()),
             });
         }
     }

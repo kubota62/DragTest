@@ -78,8 +78,12 @@ public class DragObject : MonoBehaviour
     {
         if (_currentDropTarget != null)
         {
-            _originalDropTarget.OnRemove(fieldObject);
-            _currentDropTarget.OnDrop(fieldObject);
+            if (_originalParent != _currentDropTarget)
+            {
+                _originalDropTarget.OnRemove(fieldObject);
+                _currentDropTarget.OnDrop(fieldObject);
+            }
+            
             _currentDropTarget.OnHoverExit(fieldObject);
             _currentDropTarget = null;
         }

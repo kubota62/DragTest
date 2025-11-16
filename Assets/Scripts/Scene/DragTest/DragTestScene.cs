@@ -23,15 +23,6 @@ public class DragTestScene : SceneBase
 
     [SerializeField]
     private DragObject dragObject;
-    
-    [SerializeField]
-    private FieldView fieldView1;
-
-    [SerializeField]
-    private FieldView1 fieldView2;
-
-    [SerializeField]
-    private FieldView2 fieldView3;
 
     [SerializeField]
     private Button button;
@@ -57,8 +48,8 @@ public class DragTestScene : SceneBase
 
     void OnButtonClick()
     {
-        Debug.Log($"Field1:{fieldView1.GetDeckData().ToString()}");
-        Debug.Log($"Field2:{fieldView2.GetDeckData().ToString()}");
-        Debug.Log($"Field3:{fieldView3.GetDeckData().ToString()}");
+        Debug.Log($"Field1:{dropField1.GetDeckData().ToString()}");
+        Debug.Log($"Field2:{dropField2.GetDeckData().ToString()}");
+        Debug.Log($"Field3:{dropField3.GetDeckData().ToString()}");
     }
 }

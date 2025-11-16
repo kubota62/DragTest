@@ -8,14 +8,14 @@ using Unity.VisualScripting;
 
 public class FieldObject : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
-    public DataContainer Data { get; private set; }
+    public CardData Data { get; private set; }
     Action<FieldObject, PointerEventData> _onDragStart;
     Action<FieldObject, PointerEventData> _onDrag;
     Action<FieldObject, PointerEventData> _onDragEnd;
     
     IFieldObjectView _view;
 
-    public void SetData(DataContainer data)
+    public void SetData(CardData data)
     {
         Data = data;
     }

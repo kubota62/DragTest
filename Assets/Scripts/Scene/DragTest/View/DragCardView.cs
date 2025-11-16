@@ -16,19 +16,6 @@ namespace Scene.DragTest
         
         [SerializeReference] 
         CardData _cardData;
-
-        public static async UniTask<CardView> Create(CardData cardData)
-        {
-            var obj = await Addressables.InstantiateAsync(AssressablePath).ToUniTask();
-            var cardView = obj.GetComponent<CardView>();
-            cardView.SetCardData(cardData);
-
-            return cardView;
-        }
-
-        void Awake()
-        {
-        }
         
         public void SetCardData(CardData cardData)
         {
@@ -43,16 +30,16 @@ namespace Scene.DragTest
             this.transform.localScale = Vector3.one;
         }
 
-        public void OnBeginDrag(DataContainer data, PointerEventData eventData)
+        public void OnBeginDrag(CardData data, PointerEventData eventData)
         {
-            SetCardData(data as CardData);
+            SetCardData(data);
         }
 
-        public void OnDrag(DataContainer data, PointerEventData eventData)
+        public void OnDrag(CardData data, PointerEventData eventData)
         {
         }
 
-        public void OnEndDrag(DataContainer data, PointerEventData eventData)
+        public void OnEndDrag(CardData data, PointerEventData eventData)
         {
             SetScaleDefault();
         }

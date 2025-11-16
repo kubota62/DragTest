@@ -13,30 +13,39 @@ using Debug = UnityEngine.Debug;
 
 public class DropField : MonoBehaviour
 {
+    private static readonly string FieldObjectAssressablePath = "Assets/Prefabs/FieldObject.prefab";
+    
     [SerializeField]
     DragObject _dragObject;
     
     [SerializeField]
     GameObject _viewObject;
     
+    [SerializeField]
+    AssetReference _fieldObjectViewPrefab;
+    
+    DeckData _deckData = new();
+    
     IDropFieldView _view;
+    
+    public DeckData GetDeckData() => _deckData;
     
     public void Awake()
     {
         _view = _viewObject.GetComponent<IDropFieldView>();
     }
     
-    public async UniTask Init(IEnumerable<DataContainer> datas)
+    public async UniTask Init(IEnumerable<CardData> datas)
     {
-        _view.Init(datas);
+        _deckData = new (datas);
         await Refresh();
     }
 
     public async UniTask Refresh()
     {
-        for (int i = 0; i < _view.GetFieldObjectRoot().childCount; i++)
+        for (int i = 0; i < _viewObject.transform.childCount; i++)
         {
-            var fieldObject = _view.GetFieldObjectRoot().GetChild(i);
+            var fieldObject = _viewObject.transform.GetChild(i);
             GameObject.Destroy(fieldObject.gameObject);;
         }
 
@@ -45,20 +54,23 @@ public class DropField : MonoBehaviour
 
     async UniTask SpawnFieldObjectsAsync()
     {
-        var taskList = _view.GetDataList()
+        var taskList = _deckData.Cards
             .Select(data => CreateFieldObject(data));
         var objects =  await UniTask.WhenAll(taskList);
     }
 
-    async UniTask<FieldObject> CreateFieldObject(DataContainer data)
+    async UniTask<FieldObject> CreateFieldObject(CardData data)
     {
-        var fieldGameObject = await Addressables.InstantiateAsync("Assets/Prefabs/FieldObject.prefab", _view.GetFieldObjectRoot())
+        var fieldGameObject = await Addressables.InstantiateAsync(FieldObjectAssressablePath, _viewObject.transform)
             .ToUniTask();
-        var fieldObjectView = await _view.CreateFieldObjectView(data, fieldGameObject.transform);
+        
+        var obj = await Addressables.InstantiateAsync(_fieldObjectViewPrefab, fieldGameObject.transform).ToUniTask();
+        var iFieldObjectView = obj.GetComponent<IFieldObjectView>();
+        iFieldObjectView.SetCardData(data);
         
         var fieldObject = fieldGameObject.GetComponent<FieldObject>();
         fieldObject.SetData(data);
-        fieldObject.SetView(fieldObjectView);
+        fieldObject.SetView(iFieldObjectView);
         fieldObject.SetDragEvent(OnBeginDrag, OnDrag, OnEndDrag);
         return fieldObject;
     }
@@ -102,14 +114,21 @@ public class DropField : MonoBehaviour
     public void OnDrop(FieldObject fieldObject)
     {
         fieldObject.SetDragEvent(OnBeginDrag, OnDrag, OnEndDrag);
-        _view?.OnAdd(fieldObject.Data);
+        if (fieldObject.Data is CardData cardData)
+        {
+            _deckData.AddCard(new(cardData.Id, cardData.Coler, 1));
+        }
+        
         Refresh().Forget();
     }
     
     public void OnRemove(FieldObject fieldObject)
     {
         GameObject.Destroy(fieldObject.gameObject);
-        _view?.OnRemove(fieldObject.Data);
+        if (fieldObject.Data is CardData cardData)
+        {
+            _deckData.RemoveCard(new(cardData.Id, cardData.Coler, 1));
+        }
         
         Refresh().Forget();
     }

@@ -10,7 +10,6 @@ namespace Scene.DragTest
 {
     public class CardView : MonoBehaviour, IFieldObjectView
     {
-        private static readonly string AssressablePath = "Assets/Prefabs/Views/Field/CardView.prefab";
         
         [SerializeField]
         Image _image;
@@ -20,19 +19,6 @@ namespace Scene.DragTest
         
         [SerializeReference] 
         CardData _cardData;
-
-        public static async UniTask<CardView> Create(CardData cardData, Transform parent)
-        {
-            var obj = await Addressables.InstantiateAsync(AssressablePath, parent).ToUniTask();
-            var cardView = obj.GetComponent<CardView>();
-            cardView.SetCardData(cardData);
-
-            return cardView;
-        }
-
-        void Awake()
-        {
-        }
         
         public void SetCardData(CardData cardData)
         {
@@ -48,16 +34,16 @@ namespace Scene.DragTest
             this.transform.localScale = Vector3.one;
         }
 
-        public void OnBeginDrag(DataContainer data, PointerEventData eventData)
+        public void OnBeginDrag(CardData data, PointerEventData eventData)
         {
             SetScale(new(1.3f, 1.3f, 1f));
         }
 
-        public void OnDrag(DataContainer data, PointerEventData eventData)
+        public void OnDrag(CardData data, PointerEventData eventData)
         {
         }
 
-        public void OnEndDrag(DataContainer data, PointerEventData eventData)
+        public void OnEndDrag(CardData data, PointerEventData eventData)
         {
             SetScaleDefault();
         }
