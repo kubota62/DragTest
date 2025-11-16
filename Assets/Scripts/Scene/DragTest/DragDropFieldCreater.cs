@@ -33,14 +33,15 @@ namespace Scene.DragTest
                         Random.value, // B
                         1f // Alpha（不透明）
                     );
-                    return new CardData(id: index + 1, color);
+                    int num = index % 5 + 1;
+                    return new CardData(id: index + 1, color, num);
                 });
 
             await UniTask.WhenAll(new[]
             {
-                _dropField1.Init(cardList.Select(data => data as DataContainer).ToList()),
-                _dropField2.Init(new()),
-                _dropField3.Init(new()),
+                _dropField1.Init(cardList.Select(data => data as DataContainer)),
+                _dropField2.Init(new List<DataContainer>()),
+                _dropField3.Init(new List<DataContainer>()),
             });
         }
     }

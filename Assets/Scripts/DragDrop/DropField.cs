@@ -19,9 +19,6 @@ public class DropField : MonoBehaviour
     [SerializeField]
     GameObject _viewObject;
     
-    List<DataContainer> _datas = new();
-    List<FieldObject> _fieldObjects = new();
-    
     IDropFieldView _view;
     
     public void Awake()
@@ -29,63 +26,41 @@ public class DropField : MonoBehaviour
         _view = _viewObject.GetComponent<IDropFieldView>();
     }
     
-    public async UniTask Init(List<DataContainer> datas)
+    public async UniTask Init(IEnumerable<DataContainer> datas)
     {
-        _datas = datas;
-        
+        _view.Init(datas);
         await Refresh();
     }
 
     public async UniTask Refresh()
     {
-        var len = _fieldObjects.Count;
-        for (var i = len - 1; i >= 0; i--)
+        for (int i = 0; i < _view.GetFieldObjectRoot().childCount; i++)
         {
-            var fieldObject = _fieldObjects[i];
-            RemoveFieldObject(fieldObject);
+            var fieldObject = _view.GetFieldObjectRoot().GetChild(i);
             GameObject.Destroy(fieldObject.gameObject);;
         }
 
-        _fieldObjects.Clear();
         await SpawnFieldObjectsAsync();
     }
 
     async UniTask SpawnFieldObjectsAsync()
     {
-        var taskList = _datas
-            .Select(data => CreateFieldObject(data, this.transform));
+        var taskList = _view.GetDataList()
+            .Select(data => CreateFieldObject(data));
         var objects =  await UniTask.WhenAll(taskList);
-
-        foreach (var obj in objects)
-        {
-            AddFieldObject(obj);
-        }
     }
 
-    async UniTask<FieldObject> CreateFieldObject(DataContainer data, Transform parent)
+    async UniTask<FieldObject> CreateFieldObject(DataContainer data)
     {
-        var fieldGameObject = await Addressables.InstantiateAsync("Assets/Prefabs/FieldObject.prefab", parent)
+        var fieldGameObject = await Addressables.InstantiateAsync("Assets/Prefabs/FieldObject.prefab", _view.GetFieldObjectRoot())
             .ToUniTask();
         var fieldObjectView = await _view.CreateFieldObjectView(data, fieldGameObject.transform);
         
         var fieldObject = fieldGameObject.GetComponent<FieldObject>();
         fieldObject.SetData(data);
         fieldObject.SetView(fieldObjectView);
-        return fieldObject;
-    }
-    
-    void AddFieldObject(FieldObject fieldObject)
-    {
-        fieldObject.transform.SetParent(_view.GetFieldObjectRoot());
         fieldObject.SetDragEvent(OnBeginDrag, OnDrag, OnEndDrag);
-        _fieldObjects.Add(fieldObject);
-        _view?.OnAdd(fieldObject.Data);
-    }
-    
-    void RemoveFieldObject(FieldObject fieldObject)
-    {
-        _fieldObjects.Remove(fieldObject);
-        _view?.OnRemove(fieldObject.Data);
+        return fieldObject;
     }
     
     public void OnHoverEnter(FieldObject fieldObject)
@@ -103,7 +78,6 @@ public class DropField : MonoBehaviour
     void OnBeginDrag(FieldObject fieldObject, PointerEventData eventData)
     {
         Debug.Log($"DropField OnDragStart:{fieldObject.name}");
-        // RemoveFieldObject(fieldObject);
         
         // ドラッグオブジェクトへ通知
         _dragObject.OnBeginDrag(fieldObject, eventData, this);
@@ -127,14 +101,16 @@ public class DropField : MonoBehaviour
     
     public void OnDrop(FieldObject fieldObject)
     {
-        _datas.Add(fieldObject.Data);
+        fieldObject.SetDragEvent(OnBeginDrag, OnDrag, OnEndDrag);
+        _view?.OnAdd(fieldObject.Data);
         Refresh().Forget();
     }
     
     public void OnRemove(FieldObject fieldObject)
     {
-        _datas.Remove(fieldObject.Data);
-        RemoveFieldObject(fieldObject);
-        GameObject.Destroy(fieldObject.gameObject);;
+        GameObject.Destroy(fieldObject.gameObject);
+        _view?.OnRemove(fieldObject.Data);
+        
+        Refresh().Forget();
     }
 }

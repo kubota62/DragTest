@@ -5,7 +5,8 @@ using UnityEngine;
 
 public interface IDropFieldView
 {
-    void Init(List<DataContainer> datas);
+    void Init(IEnumerable<DataContainer> datas);
+    IEnumerable<DataContainer> GetDataList();
     Transform GetFieldObjectRoot();
     UniTask<IFieldObjectView> CreateFieldObjectView(DataContainer data, Transform parent);
     void OnAdd(DataContainer data);

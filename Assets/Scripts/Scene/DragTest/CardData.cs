@@ -11,10 +11,13 @@ namespace Scene.DragTest
     public class CardData : DataContainer
     {
         public Color Coler { get; private set; }
+        
+        public int Num { get; private set; }
 
-        public CardData(int id, Color color) : base(id)
+        public CardData(int id, Color color, int num) : base(id)
         {
             Coler = color;
+            Num = num;
         }
     }
 }

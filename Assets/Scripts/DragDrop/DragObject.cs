@@ -6,8 +6,9 @@ using Scene.DragTest;
 
 public class DragObject : MonoBehaviour
 {
-    public DataContainer Data { get; private set; }
-    
+    [SerializeField]
+    GameObject _viewObject;
+
     Canvas _canvas;
     RectTransform _rectTransform;
     Vector3 _originalPosition;
@@ -17,21 +18,16 @@ public class DragObject : MonoBehaviour
     DropField _originalDropTarget;
     DropField _currentDropTarget;
 
-    IDragObjectViewController _viewController;
+    IDragObjectView _view;
     
     // これを使うことで、毎回GCを発生させない
     static readonly List<RaycastResult> _raycastResults = new List<RaycastResult>();
-    
-    public void Init(DataContainer data, IDragObjectViewController viewController)
-    {
-        Data = data;
-        _viewController = viewController;
-    }
 
     protected virtual void Awake()
     {
         _isDragging = false;
         
+        _view = _viewObject.GetComponent<IDragObjectView>();
         _canvas = GetComponentInParent<Canvas>();
         _rectTransform = GetComponent<RectTransform>();
         var image = GetComponent<Image>();
@@ -49,7 +45,7 @@ public class DragObject : MonoBehaviour
         _originalDropTarget = dropField;
         _originalPosition = _rectTransform.position;
         
-        _viewController?.OnBeginDrag(Data, eventData);
+        _view?.OnBeginDrag(fieldObject.Data, eventData);
     }
 
     public void OnDrag(FieldObject fieldObject, PointerEventData eventData)
@@ -75,7 +71,7 @@ public class DragObject : MonoBehaviour
             _currentDropTarget = newDropTarget;
         }
         
-        _viewController?.OnDrag(Data, eventData);
+        _view?.OnDrag(fieldObject.Data, eventData);
     }
     
     public void OnEndDrag(FieldObject fieldObject, PointerEventData eventData)
@@ -90,7 +86,7 @@ public class DragObject : MonoBehaviour
         
         _rectTransform.position = _originalPosition;
         
-        _viewController?.OnEndDrag(Data, eventData);
+        _view?.OnEndDrag(fieldObject.Data, eventData);
     }
 
     DropField GetHitDropTarget(PointerEventData eventData)
