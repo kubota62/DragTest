@@ -12,18 +12,19 @@ public class FieldObject : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
     Action<FieldObject, PointerEventData> _onDragStart;
     Action<FieldObject, PointerEventData> _onDrag;
     Action<FieldObject, PointerEventData> _onDragEnd;
-    
+
     IFieldObjectView _view;
 
     public void SetData(CardData data)
     {
         Data = data;
     }
-    
+
     public void SetView(IFieldObjectView view)
     {
         _view = view;
         _view.SetParent(this.transform);
+        GetComponent<RectTransform>().sizeDelta = _view.GetSize();
     }
 
     public void SetDragEvent(

@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using Cysharp.Threading.Tasks;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,8 +25,9 @@ namespace Scene.DragTest
             return this.transform;
         }
         
-        public void OnAdd(CardData data)
-        {
+        public void OnDrop(CardData data)
+        {// プルンと1.2倍に大きくして戻る
+            transform.DOPunchScale(Vector3.one * 0.2f, 0.2f, 10, 1f);
         }
 
         public void OnRemove(CardData data)

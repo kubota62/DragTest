@@ -20,6 +20,8 @@ namespace Scene.DragTest
         [SerializeReference] 
         CardData _cardData;
         
+        public Vector3 GetSize() => _image.rectTransform.sizeDelta;
+        
         public void SetCardData(CardData cardData)
         {
             _cardData = cardData;

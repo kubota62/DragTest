@@ -4,6 +4,7 @@ using UnityEngine.EventSystems;
 
 public interface IFieldObjectView
 {
+    Vector3 GetSize();
     void SetCardData(CardData cardData);
     void SetParent(Transform parent);
     void OnBeginDrag(CardData data, PointerEventData eventData);

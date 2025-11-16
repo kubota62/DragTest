@@ -119,6 +119,8 @@ public class DropField : MonoBehaviour
             _deckData.AddCard(new(cardData.Id, cardData.Coler, 1));
         }
         
+        _view?.OnDrop(fieldObject.Data);
+        
         Refresh().Forget();
     }
     
@@ -129,6 +131,8 @@ public class DropField : MonoBehaviour
         {
             _deckData.RemoveCard(new(cardData.Id, cardData.Coler, 1));
         }
+        
+        _view?.OnRemove(fieldObject.Data);
         
         Refresh().Forget();
     }
