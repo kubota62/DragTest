@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using Cysharp.Threading.Tasks;
+using Scene.DragTest.DragDrop;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
@@ -8,16 +9,16 @@ namespace Scene.DragTest
 {
     public class DragDropFieldCreater
     {
-        DropField _dropField1;
-        DropField _dropField2;
-        DropField _dropField3;
+        CardDropField _DropFieldBase1;
+        CardDropField _DropFieldBase2;
+        CardDropField _DropFieldBase3;
         DragObject _dragObject;
 
-        public DragDropFieldCreater(DropField dropField1, DropField dropField2, DropField dropField3, DragObject dragObject)
+        public DragDropFieldCreater(CardDropField DropFieldBase1, CardDropField DropFieldBase2, CardDropField DropFieldBase3, DragObject dragObject)
         {
-            _dropField1 = dropField1;
-            _dropField2 = dropField2;
-            _dropField3 = dropField3;
+            _DropFieldBase1 = DropFieldBase1;
+            _DropFieldBase2 = DropFieldBase2;
+            _DropFieldBase3 = DropFieldBase3;
             _dragObject = dragObject;
         }
 
@@ -39,9 +40,9 @@ namespace Scene.DragTest
 
             await UniTask.WhenAll(new[]
             {
-                _dropField1.Init(cardList),
-                _dropField2.Init(new List<CardData>()),
-                _dropField3.Init(new List<CardData>()),
+                _DropFieldBase1.Init(cardList),
+                _DropFieldBase2.Init(new List<CardData>()),
+                _DropFieldBase3.Init(new List<CardData>()),
             });
         }
     }

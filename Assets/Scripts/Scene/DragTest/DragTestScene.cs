@@ -4,6 +4,7 @@ using UnityEngine.UI;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Scene.DragTest;
+using Scene.DragTest.DragDrop;
 using Systems.Addressable;
 using Unity.VisualScripting;
 using UnityEngine.AddressableAssets;
@@ -13,13 +14,13 @@ public class DragTestScene : SceneBase
     DragDropFieldCreater _dragDropFieldCreater;
     
     [SerializeField]
-    private DropField dropField1;
+    private CardDropField dropField1;
 
     [SerializeField]
-    private DropField dropField2;
+    private CardDropField dropField2;
 
     [SerializeField]
-    private DropField dropField3;
+    private CardDropField dropField3;
 
     [SerializeField]
     private DragObject dragObject;

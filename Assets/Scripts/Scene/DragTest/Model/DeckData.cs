@@ -46,7 +46,7 @@ namespace Scene.DragTest
             {
                 if (Cards[i].Id == addCard.Id)
                 {
-                    Cards[i] = new CardData(Cards[i].Id, Cards[i].Coler, Cards[i].Num + addCard.Num);
+                    Cards[i] = new CardData(Cards[i].Id, Cards[i].Color, Cards[i].Num + addCard.Num);
                     return;
                 }
             }
@@ -62,7 +62,7 @@ namespace Scene.DragTest
             {
                 if (Cards[i].Id == removeCard.Id && Cards[i].Num > removeCard.Num)
                 {
-                    Cards[i] = new CardData(Cards[i].Id, Cards[i].Coler, Cards[i].Num - removeCard.Num);
+                    Cards[i] = new CardData(Cards[i].Id, Cards[i].Color, Cards[i].Num - removeCard.Num);
                     return;
                 }
             }

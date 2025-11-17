@@ -15,16 +15,16 @@ public class FieldObject : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
 
     IFieldObjectView _view;
 
-    public void SetData(CardData data)
+    public void Init<TData>(IFieldObjectView view, TData data) where TData : class
     {
-        Data = data;
-    }
-
-    public void SetView(IFieldObjectView view)
-    {
-        _view = view;
-        _view.SetParent(this.transform);
-        GetComponent<RectTransform>().sizeDelta = _view.GetSize();
+        if (data is CardData cardData)
+        {
+            Data = cardData;
+            _view = view;
+            _view.SetParent(this.transform);
+            _view.SetCardData(cardData);
+            GetComponent<RectTransform>().sizeDelta = _view.GetSize();
+        }
     }
 
     public void SetDragEvent(

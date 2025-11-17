@@ -20,7 +20,7 @@ namespace Scene.DragTest
         public void SetCardData(CardData cardData)
         {
             _cardData = cardData;
-            _image.color = _cardData.Coler;
+            _image.color = _cardData.Color;
         }
 
         public void SetParent(Transform parent)

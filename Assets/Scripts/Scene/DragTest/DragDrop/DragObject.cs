@@ -3,6 +3,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using System.Collections.Generic;
 using Scene.DragTest;
+using Scene.DragTest.DragDrop;
 
 public class DragObject : MonoBehaviour
 {
@@ -14,9 +15,9 @@ public class DragObject : MonoBehaviour
     Vector3 _originalPosition;
     Transform _originalParent;
     bool _isDragging;
-    
-    DropField _originalDropTarget;
-    DropField _currentDropTarget;
+
+    DropFieldBase _originalDropTarget;
+    DropFieldBase _currentDropTarget;
 
     IDragObjectView _view;
     
@@ -39,7 +40,7 @@ public class DragObject : MonoBehaviour
         _originalParent = transform.parent;
     }
 
-    public void OnBeginDrag(FieldObject fieldObject, PointerEventData eventData, DropField dropField)
+    public void OnBeginDrag(FieldObject fieldObject, PointerEventData eventData, DropFieldBase dropField)
     {
         transform.SetParent(_originalParent);
         _originalDropTarget = dropField;
@@ -93,20 +94,20 @@ public class DragObject : MonoBehaviour
         _view?.OnEndDrag(fieldObject.Data, eventData);
     }
 
-    DropField GetHitDropTarget(PointerEventData eventData)
+    DropFieldBase GetHitDropTarget(PointerEventData eventData)
     {
         // UIレイキャスト
         _raycastResults.Clear();
         EventSystem.current.RaycastAll(eventData, _raycastResults);
 
-        DropField hitDropTarget = null;
+        DropFieldBase hitDropTarget = null;
         foreach (var result in _raycastResults)
         {
             // 自分自身は無視
             if (result.gameObject == this.gameObject)
                 continue;
 
-            hitDropTarget = result.gameObject.GetComponent<DropField>();
+            hitDropTarget = result.gameObject.GetComponent<DropFieldBase>();
             if (hitDropTarget != null)
             {
                 break;

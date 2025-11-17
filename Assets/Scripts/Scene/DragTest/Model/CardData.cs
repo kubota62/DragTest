@@ -12,14 +12,14 @@ namespace Scene.DragTest
     {
         public int Id { get; private set; }
         
-        public Color Coler { get; private set; }
+        public Color Color { get; private set; }
         
         public int Num { get; private set; }
 
         public CardData(int id, Color color, int num)
         {
             Id = id;
-            Coler = color;
+            Color = color;
             Num = num;
         }
     }

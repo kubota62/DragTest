@@ -520,9 +520,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4abb4fec978e7ed4ba5719be24614fb6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DragTestScene
-  dropField1: {fileID: 7674157480427712048}
-  dropField2: {fileID: 2187892231072590636}
-  dropField3: {fileID: 2187892230499524096}
+  dropField1: {fileID: 5616422992590157798}
+  dropField2: {fileID: 8392771089527045061}
+  dropField3: {fileID: 8392771090094788329}
   dragObject: {fileID: 2131292240}
   button: {fileID: 2000824350}
 --- !u!1 &1561922754
@@ -1127,46 +1127,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 8375258807487245421, guid: ac40b2c61eb8ef94aa402e63f0d86063, type: 3}
   m_PrefabInstance: {fileID: 5631275052062332233}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2187892230499524096
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4120066888487274453}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 967afd4aba9edf14ca538082531a0460, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LayoutDropFIeld
-  _dragObject: {fileID: 2131292240}
-  _viewObject: {fileID: 2597397211571218065}
-  _fieldObjectViewPrefab:
-    m_AssetGUID: bc986158605dfbd4fbc9c85d6ad78d3d
-    m_SubObjectName: 
-    m_SubObjectType: 
-    m_SubObjectGUID: 
-    m_EditorAssetChanged: 0
---- !u!114 &2187892231072590636
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4120066888989143801}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 967afd4aba9edf14ca538082531a0460, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LayoutDropFIeld
-  _dragObject: {fileID: 2131292240}
-  _viewObject: {fileID: 3473104162093721126}
-  _fieldObjectViewPrefab:
-    m_AssetGUID: 0fc2c6568809f57459b1297e768e52e9
-    m_SubObjectName: 
-    m_SubObjectType: 
-    m_SubObjectGUID: 
-    m_EditorAssetChanged: 0
 --- !u!1 &2597397211571218065
 GameObject:
   m_ObjectHideFlags: 0
@@ -1322,9 +1282,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6046380392505867272}
-  - component: {fileID: 2187892230499524096}
   - component: {fileID: 8392771090094788328}
   - component: {fileID: 4668326205926382127}
+  - component: {fileID: 8392771090094788329}
   m_Layer: 5
   m_Name: DropField (2)
   m_TagString: Untagged
@@ -1341,9 +1301,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6046380393074723108}
-  - component: {fileID: 2187892231072590636}
   - component: {fileID: 8392771089527045060}
   - component: {fileID: 4668326206428049155}
+  - component: {fileID: 8392771089527045061}
   m_Layer: 5
   m_Name: DropField (1)
   m_TagString: Untagged
@@ -1494,9 +1454,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2825427242614311992}
-  - component: {fileID: 7674157480427712048}
   - component: {fileID: 46721698405990104}
   - component: {fileID: 3753143387472898591}
+  - component: {fileID: 5616422992590157798}
   m_Layer: 5
   m_Name: DropField
   m_TagString: Untagged
@@ -1504,6 +1464,26 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &5616422992590157798
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5616422992590157797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e20fc36e52aceb5469f6308b5baf7a60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Scene.DragTest.DragDrop.CardDropField
+  _dragObject: {fileID: 2131292240}
+  _viewObject: {fileID: 4186083845155697616}
+  _fieldObjectViewPrefab:
+    m_AssetGUID: d54b434aec92e904ba5e8ac7b7f5f44e
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
 --- !u!1001 &5631275052062332233
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1718,26 +1698,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3473104162093721126}
   m_CullTransparentMesh: 1
---- !u!114 &7674157480427712048
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5616422992590157797}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 967afd4aba9edf14ca538082531a0460, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LayoutDropFIeld
-  _dragObject: {fileID: 2131292240}
-  _viewObject: {fileID: 4186083845155697616}
-  _fieldObjectViewPrefab:
-    m_AssetGUID: d54b434aec92e904ba5e8ac7b7f5f44e
-    m_SubObjectName: 
-    m_SubObjectType: 
-    m_SubObjectGUID: 
-    m_EditorAssetChanged: 0
 --- !u!222 &8392771089527045060
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1746,6 +1706,26 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4120066888989143801}
   m_CullTransparentMesh: 1
+--- !u!114 &8392771089527045061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4120066888989143801}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e20fc36e52aceb5469f6308b5baf7a60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Scene.DragTest.DragDrop.CardDropField
+  _dragObject: {fileID: 2131292240}
+  _viewObject: {fileID: 3473104162093721126}
+  _fieldObjectViewPrefab:
+    m_AssetGUID: 0fc2c6568809f57459b1297e768e52e9
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
 --- !u!222 &8392771090094788328
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1754,6 +1734,26 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4120066888487274453}
   m_CullTransparentMesh: 1
+--- !u!114 &8392771090094788329
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4120066888487274453}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e20fc36e52aceb5469f6308b5baf7a60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Scene.DragTest.DragDrop.CardDropField
+  _dragObject: {fileID: 2131292240}
+  _viewObject: {fileID: 2597397211571218065}
+  _fieldObjectViewPrefab:
+    m_AssetGUID: bc986158605dfbd4fbc9c85d6ad78d3d
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
 --- !u!114 &8485949468143621445
 MonoBehaviour:
   m_ObjectHideFlags: 0
